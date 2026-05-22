@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signup - Campus Lost & Found</title>
+
+<!-- ============================= -->
+<!-- 🎨 STYLING (CSS START) -->
+<!-- Change colors, sizes, layout here -->
+<!-- ============================= -->
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* PAGE BACKGROUND */
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg,#5f2c82,#49a09d);
+}
+
+/* CARD CONTAINER */
+.signup-container{
+    background:white;
+    padding:40px 30px;
+    width:350px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+/* LOGO IMAGE */
+.logo{
+    width:80px;
+    margin-bottom:10px;
+}
+
+/* TITLE */
+h2{
+    margin-bottom:20px;
+    color:#333;
+}
+
+/* INPUT FIELD GROUP */
+.input-group{
+    margin-bottom:15px;
+    text-align:left;
+}
+
+.input-group label{
+    font-size:14px;
+    color:#555;
+}
+
+.input-group input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    outline:none;
+}
+
+.input-group input:focus{
+    border-color:#5f2c82;
+}
+
+/* SIGNUP BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#5f2c82;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#4a2266;
+}
+
+/* LINKS */
+.links{
+    margin-top:15px;
+    font-size:14px;
+}
+
+.links a{
+    color:#5f2c82;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.links a:hover{
+    text-decoration:underline;
+}
+
+/* ERROR MESSAGE */
+.error{
+    color:red;
+    font-size:14px;
+    margin-top:10px;
+}
+
+/* MOBILE RESPONSIVE */
+@media(max-width:400px){
+    .signup-container{
+        width:90%;
+        padding:30px 20px;
+    }
+}
+
+</style>
+<!-- ============================= -->
+<!-- 🎨 STYLING (CSS END) -->
+<!-- ============================= -->
+
+</head>
+
+<body>
+
+<div class="signup-container">
+
+    <!-- ============================= -->
+    <!-- 🖼 LOGO IMAGE -->
+    <!-- Replace file name if needed -->
+    <!-- Put your logo file in same folder -->
+    <!-- ============================= -->
+    <img src="findiee logo.png" class="logo">
+
+
+    <h2>Create Account</h2>
+
+    <!-- ============================= -->
+    <!-- 📄 SIGNUP FORM -->
+    <!-- Add or remove fields here -->
+    <!-- ============================= -->
+    <form id="signupForm">
+
+        <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="name" required>
+        </div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="email" required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" required>
+        </div>
+
+        <div class="input-group">
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword" required>
+        </div>
+
+        <button type="submit">Sign Up</button>
+
+        <!-- ERROR MESSAGE -->
+        <div class="error" id="errorMsg"></div>
+
+    </form>
+
+    <!-- LOGIN LINK -->
+    <div class="links">
+        Already have account? <a href="login.html">Login</a>
+    </div>
+
+</div>
+
+
+<!-- ============================= -->
+<!-- ⚙️ JAVASCRIPT LOGIC START -->
+<!-- Form validation + saving user -->
+<!-- ============================= -->
+<script>
+
+document.getElementById("signupForm").addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    // GET INPUT VALUES
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const errorMsg = document.getElementById("errorMsg");
+    
+    errorMsg.textContent = "";
+
+    // PASSWORD MATCH CHECK
+    if(password !== confirmPassword){
+        errorMsg.textContent = "Passwords do not match";
+        return;
+    }
+
+    // GET EXISTING USERS FROM LOCAL STORAGE
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    // CHECK IF EMAIL ALREADY EXISTS
+    const emailExists = users.some(user => user.email === email);
+
+    if(emailExists){
+        errorMsg.textContent = "Email already registered";
+        return;
+    }
+
+    // CREATE USER OBJECT
+    const newUser = {
+        name:name,
+        email:email,
+        password:password
+    };
+
+    // SAVE USER
+    users.push(newUser);
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Signup successful! Please login.");
+    window.location.href = "login.html";
+
+});
+
+</script>
+<!-- ============================= -->
+<!-- ⚙️ JAVASCRIPT LOGIC END -->
+<!-- ============================= -->
+
+</body>
+</html>

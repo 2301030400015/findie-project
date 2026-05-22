@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Campus Lost & Found</title>
+
+<style>
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* BACKGROUND */
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg,#5f2c82,#49a09d);
+}
+
+/* LOGIN CARD */
+.login-container{
+    background:white;
+    padding:40px 30px;
+    width:350px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+/* LOGO */
+.logo{
+    width:80px;
+    margin-bottom:10px;
+}
+
+/* TITLE */
+h2{
+    margin-bottom:20px;
+    color:#333;
+}
+
+/* INPUTS */
+.input-group{
+    margin-bottom:15px;
+    text-align:left;
+}
+
+.input-group label{
+    font-size:14px;
+    color:#555;
+}
+
+.input-group input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    outline:none;
+    transition:0.3s;
+}
+
+.input-group input:focus{
+    border-color:#5f2c82;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#5f2c82;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#4a2266;
+}
+
+/* LINKS */
+.links{
+    margin-top:15px;
+    font-size:14px;
+}
+
+.links a{
+    color:#5f2c82;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.links a:hover{
+    text-decoration:underline;
+}
+
+/* ERROR */
+.error{
+    color:red;
+    font-size:14px;
+    margin-top:10px;
+}
+
+/* RESPONSIVE */
+@media(max-width:400px){
+    .login-container{
+        width:90%;
+        padding:30px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+  <!-- YOUR LOGO -->  
+
+    <img src="findiee logo.png" class="logo">
+
+    <h2>Campus Lost & Found</h2>
+
+    <form id="loginForm">
+        
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="email" required>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" required>
+        </div>
+
+        <button type="submit">Login</button>
+
+        <div class="error" id="errorMsg"></div>
+
+    </form>
+
+    <div class="links">
+        <p><a href="forgot-password.html">Forgot Password?</a></p>
+        <p>Don't have account? <a href="signup.html">Sign up</a></p>
+    </div>
+
+</div>
+
+<script>
+/* DEMO USER (if no signup yet) */
+if(!localStorage.getItem("users")){
+    const demoUser = [
+        { email:"test@gmail.com", password:"123456" }
+    ];
+    localStorage.setItem("users", JSON.stringify(demoUser));
+}
+
+/* LOGIN LOGIC */
+document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const errorMsg = document.getElementById("errorMsg");
+
+    errorMsg.textContent = "";
+
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const validUser = users.find(
+        user => user.email === email && user.password === password
+    );
+
+    if(validUser){
+        localStorage.setItem("loggedInUser", email);
+        alert("Login successful!");
+        window.location.href = "home.html";
+    }
+    else{
+        errorMsg.textContent = "Invalid email or password";
+    }
+});
+</script>
+
+</body>
+</html>

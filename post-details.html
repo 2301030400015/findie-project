@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Item Details</title>
+
+<style>
+
+/* ===== GLOBAL ===== */
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#5f2c82,#49a09d);
+min-height:100vh;
+}
+
+/* ===== HEADER ===== */
+header{
+display:flex;
+align-items:center;
+justify-content:center;
+position:relative;
+padding:15px;
+background:#5f2c82;
+color:white;
+}
+
+.logo{
+position:absolute;
+left:20px;
+height:45px;
+}
+
+.back-btn{
+position:absolute;
+right:20px;
+background:white;
+color:#5f2c82;
+border:none;
+padding:8px 14px;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+/* ===== CARD ===== */
+.container{
+display:flex;
+justify-content:center;
+padding:30px 15px;
+}
+
+.card{
+background:white;
+max-width:600px;
+width:100%;
+padding:25px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+.card img{
+width:100%;
+height:250px;
+object-fit:cover;
+border-radius:12px;
+margin-bottom:15px;
+}
+
+h2{
+margin-bottom:8px;
+}
+
+/* STATUS BADGE */
+.badge{
+padding:5px 12px;
+border-radius:15px;
+color:white;
+font-size:13px;
+display:inline-block;
+margin-bottom:15px;
+}
+
+.lost{background:#e74c3c;}
+.found{background:#27ae60;}
+.returned{background:#3498db;}
+
+/* INFO */
+.info{
+text-align:left;
+margin-top:10px;
+line-height:1.6;
+}
+
+/* BUTTON */
+.action-btn{
+margin-top:20px;
+padding:12px;
+width:100%;
+border:none;
+border-radius:10px;
+background:#5f2c82;
+color:white;
+font-size:15px;
+cursor:pointer;
+}
+
+.action-btn:hover{
+background:#4a2266;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+<img src="findiee logo.png" class="logo">
+<h2>Item Details</h2>
+<button class="back-btn" onclick="goHome()">Home</button>
+</header>
+
+<div class="container">
+<div class="card">
+
+<img id="itemImage">
+
+<h2 id="itemName"></h2>
+<span id="statusBadge" class="badge"></span>
+
+<div class="info">
+<p><strong>Description:</strong> <span id="itemDesc"></span></p>
+<p><strong>Location:</strong> <span id="itemLocation"></span></p>
+<p><strong>Date:</strong> <span id="itemDate"></span></p>
+
+<p id="submissionRow" style="display:none;">
+<strong>Submitted To:</strong> <span id="submissionPlace"></span>
+</p>
+
+<p id="contactRow" style="display:none;">
+<strong>Contact:</strong> <span id="itemContact"></span>
+</p>
+</div>
+
+<button class="action-btn" onclick="markReturned()">Mark as Returned</button>
+
+</div>
+</div>
+
+<script>
+
+/* ============================= */
+/* CHECK LOGIN STATUS */
+/* Redirect user to login page if not logged in */
+/* ============================= */
+const loggedInUser = localStorage.getItem("loggedInUser");
+
+if(!loggedInUser){
+    alert("Please login first");
+    window.location.href = "login.html";
+}
+
+/* ============================= */
+/* BACK TO HOME PAGE */
+/* ============================= */
+function goHome(){
+    window.location.href = "home.html";
+}
+
+/* ============================= */
+/* GET SELECTED ITEM DATA */
+/* ============================= */
+const item = JSON.parse(localStorage.getItem("selectedItem"));
+
+/* ============================= */
+/* IF ITEM DOES NOT EXIST */
+/* Redirect user back to home page */
+/* ============================= */
+if(!item){
+    alert("No item found");
+    goHome();
+}
+
+/* ============================= */
+/* DISPLAY ITEM IMAGE */
+/* Use placeholder image if no image exists */
+/* ============================= */
+document.getElementById("itemImage").src = item.img || "https://via.placeholder.com/600x250";
+
+/* ============================= */
+/* DISPLAY ITEM TEXT DETAILS */
+/* ============================= */
+document.getElementById("itemName").textContent = item.name;
+document.getElementById("itemDesc").textContent = item.desc;
+document.getElementById("itemLocation").textContent = item.location;
+document.getElementById("itemDate").textContent = item.date || "Not specified";
+
+/* ============================= */
+/* DISPLAY STATUS BADGE */
+/* Add status text and matching color class */
+/* ============================= */
+const badge = document.getElementById("statusBadge");
+badge.textContent = item.status.toUpperCase();
+badge.classList.add(item.status);
+
+/* ============================= */
+/* SHOW SUBMISSION PLACE */
+/* Only for found items if submission place exists */
+/* ============================= */
+if(item.submissionPlace){
+    document.getElementById("submissionRow").style.display = "block";
+    document.getElementById("submissionPlace").textContent = item.submissionPlace;
+}
+
+/* ============================= */
+/* SHOW CONTACT INFORMATION */
+/* Only display if contact exists */
+/* ============================= */
+if(item.contact){
+    document.getElementById("contactRow").style.display = "block";
+    document.getElementById("itemContact").textContent = item.contact;
+}
+
+/* ============================= */
+/* MARK ITEM AS RETURNED */
+/* Update item status in localStorage */
+/* ============================= */
+function markReturned(){
+
+    const storedItems = JSON.parse(localStorage.getItem("lostFoundItems")) || [];
+
+    const itemIndex = storedItems.findIndex(storedItem =>
+        storedItem.name === item.name &&
+        storedItem.location === item.location
+    );
+
+    if(itemIndex === -1){
+        alert("This demo item cannot be updated");
+        return;
+    }
+
+    if(storedItems[itemIndex].status === "returned"){
+        alert("Item is already marked as returned");
+        return;
+    }
+
+    storedItems[itemIndex].status = "returned";
+
+    localStorage.setItem("lostFoundItems", JSON.stringify(storedItems));
+
+    item.status = "returned";
+    localStorage.setItem("selectedItem", JSON.stringify(item));
+
+    alert("Status updated to Returned");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
